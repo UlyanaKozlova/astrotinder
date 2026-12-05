@@ -2,6 +2,40 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const AstroTinderApp());
 
+enum ZodiacElement {
+  fire('Огонь', 'Огня'),
+  earth('Земля', 'Земли'),
+  air('Воздух', 'Воздуха'),
+  water('Вода', 'Воды');
+
+  const ZodiacElement(this.label, this.genitive);
+
+  final String label;
+  final String genitive;
+}
+
+enum ZodiacSign {
+  aries('Овен', ZodiacElement.fire),
+  taurus('Телец', ZodiacElement.earth),
+  gemini('Близнецы', ZodiacElement.air),
+  cancer('Рак', ZodiacElement.water),
+  leo('Лев', ZodiacElement.fire),
+  virgo('Дева', ZodiacElement.earth),
+  libra('Весы', ZodiacElement.air),
+  scorpio('Скорпион', ZodiacElement.water),
+  sagittarius('Стрелец', ZodiacElement.fire),
+  capricorn('Козерог', ZodiacElement.earth),
+  aquarius('Водолей', ZodiacElement.air),
+  pisces('Рыбы', ZodiacElement.water);
+
+  const ZodiacSign(this.label, this.element);
+
+  final String label;
+  final ZodiacElement element;
+}
+
+const userZodiacSign = ZodiacSign.libra;
+
 class Profile {
   const Profile({
     required this.name,
@@ -11,7 +45,7 @@ class Profile {
   });
 
   final String name;
-  final String zodiacSign;
+  final ZodiacSign zodiacSign;
   final String bio;
   final bool likedYou;
 }
@@ -19,19 +53,19 @@ class Profile {
 const profiles = [
   Profile(
     name: 'Саша',
-    zodiacSign: 'Телец',
+    zodiacSign: ZodiacSign.taurus,
     bio: 'Любит кофе и утренние прогулки',
     likedYou: false,
   ),
   Profile(
     name: 'Миша',
-    zodiacSign: 'Близнецы',
+    zodiacSign: ZodiacSign.gemini,
     bio: 'Собирает настолки и ходит на квизы',
     likedYou: true,
   ),
   Profile(
     name: 'Аня',
-    zodiacSign: 'Лев',
+    zodiacSign: ZodiacSign.leo,
     bio: 'Фотографирует город и ищет новые выставки',
     likedYou: true,
   ),
@@ -126,7 +160,7 @@ class _ProfilesPageState extends State<ProfilesPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Ваш знак — Весы',
+                    'Ваш знак — ${userZodiacSign.label}',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: const Color(0xFF625C73),
                     ),
@@ -236,7 +270,7 @@ class _ProfileCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  profile.zodiacSign,
+                  profile.zodiacSign.label,
                   style: const TextStyle(
                     color: Color(0xFF6750A4),
                     fontWeight: FontWeight.w600,
@@ -335,7 +369,9 @@ class MatchPage extends StatelessWidget {
                     color: const Color(0xFF625C73),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
+                _AstroBreakdown(profile: profile),
+                const SizedBox(height: 24),
                 FilledButton(
                   key: const Key('continue_button'),
                   onPressed: () => Navigator.of(context).pop(),
@@ -351,4 +387,59 @@ class MatchPage extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _AstroBreakdown extends StatelessWidget {
+  const _AstroBreakdown({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final userElement = userZodiacSign.element;
+    final profileSign = profile.zodiacSign;
+    final explanation = userElement == profileSign.element
+        ? 'Оба знака относятся к стихии ${userElement.genitive}'
+        : 'Ваши знаки относятся к разным стихиям';
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Астроразбор',
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 16),
+          Text('Ваш знак', style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(
+            '${userZodiacSign.label} — ${userElement.label}',
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 12),
+          Text(profile.name, style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(
+            '${profileSign.label} — ${profileSign.element.label}',
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            explanation,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF625C73)),
+          ),
+        ],
+      ),
+    );
+  }
 }
